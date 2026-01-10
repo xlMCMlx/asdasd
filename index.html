@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Newsletter</title>
+  <title>Will’s News</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <style>
     body {
+      font-family: Georgia, serif;
+      background: #f3f3f3;
       margin: 0;
-      background: #f2f2f2;
-      font-family: Georgia, "Times New Roman", serif;
     }
 
     header {
@@ -19,55 +19,67 @@
       text-align: center;
     }
 
-    header h1 {
-      margin: 0;
-      font-size: 2.5rem;
-    }
-
-    header p {
-      margin-top: 10px;
-      opacity: 0.8;
-    }
-
-    .container {
-      max-width: 900px;
-      margin: 40px auto;
+    .article {
+      max-width: 800px;
       background: white;
-      box-shadow: 0 15px 40px rgba(0,0,0,.1);
-      border-radius: 4px;
-      overflow: hidden;
+      margin: 40px auto;
+      padding: 40px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.1);
     }
 
-    iframe {
-      width: 100%;
-      height: 80vh;
-      border: none;
-    }
-
-    footer {
-      text-align: center;
+    .meta {
       color: #777;
-      padding: 30px;
       font-size: 0.9rem;
+      margin-bottom: 20px;
     }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>Will’s Newsletter</h1>
-  <p>Independent writing • Live updates</p>
+  <h1>Will’s News</h1>
+  <p>Live from Google Sheets</p>
 </header>
 
-<div class="container">
-  <iframe
-    src="https://docs.google.com/document/d/e/2PACX-1vTZ5oK-REOfiE9MaGvQx57LO4ljKiyIJdDvCCFj3HrNO_tdMvk_-V0vlPQ_Ucd0qrAFFvCbZZzX0nyC/pub">
-  </iframe>
-</div>
+<div id="news"></div>
 
-<footer>
-  © 2026 Will
-</footer>
+<script>
+  const SHEET_ID = "2PACX-1vQFfbeXQ7MteEdiGGL4pCueS7ilLUNgefPOvWtkLwOS7cq6PSDSTQX94htpnZW0uV6SqlCJONQJCKvs";
+
+  const URL =
+    `https://docs.google.com/spreadsheets/d/e/${SHEET_ID}/gviz/tq?tqx=out:json`;
+
+  fetch(URL)
+    .then(res => res.text())
+    .then(text => {
+      const json = JSON.parse(text.substring(47, text.length - 2));
+      const rows = json.table.rows;
+
+      const container = document.getElementById("news");
+
+      rows.slice(1).reverse().forEach(row => {
+        const date = row.c[0]?.v || "";
+        const title = row.c[1]?.v || "";
+        const author = row.c[2]?.v || "";
+        const content = row.c[3]?.v || "";
+
+        const article = document.createElement("div");
+        article.className = "article";
+
+        article.innerHTML = `
+          <h2>${title}</h2>
+          <div class="meta">${date} • ${author}</div>
+          <p>${content.replace(/\n/g, "<br><br>")}</p>
+        `;
+
+        container.appendChild(article);
+      });
+    })
+    .catch(err => {
+      document.getElementById("news").innerText =
+        "Failed to load news.";
+    });
+</script>
 
 </body>
 </html>
